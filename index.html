@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf8f3" />
+    <title>IngTorVergata — appunti dei corsi di Ingegneria a Tor Vergata</title>
+    <meta name="description" content="Appunti dei corsi di Ingegneria dell’Università di Roma Tor Vergata, un sito per corso: teoria in italiano, esercizi svolti e codice. Progetto di studio indipendente." />
+    <link rel="canonical" href="https://ingtorvergata.github.io/" />
+    <link rel="icon" href="./favicon.png" type="image/png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="IngTorVergata" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content="Gli appunti dei corsi di Ingegneria a Tor Vergata" />
+    <meta property="og:description" content="Un sito per ogni corso: teoria in italiano, esercizi svolti e codice. Progetto di studio indipendente." />
+    <meta property="og:url" content="https://ingtorvergata.github.io/" />
+    <meta property="og:image" content="https://ingtorvergata.github.io/og.png" />
+    <meta name="twitter:card" content="summary" />
+    <!--jsonld-->
+    <script>document.documentElement.classList.add('js')</script>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#corsi">Vai ai corsi</a>
+    <div class="wrap">
+      <header class="top" data-reveal>
+        <a class="brand" href="./" aria-label="IngTorVergata, home"><img src="./logo-96.png" alt="" width="32" height="32" /><span>IngTorVergata</span></a>
+        <nav aria-label="Principale"><a href="#corsi">Corsi</a><a href="https://github.com/IngTorVergata">GitHub</a></nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-text">
+            <h1 data-reveal>Gli appunti dei corsi di Ingegneria a Tor Vergata</h1>
+            <p class="lead" data-reveal>Un sito per ogni corso, con la teoria in italiano, gli esercizi svolti e il codice. I sorgenti sono pubblici su GitHub.</p>
+            <div class="actions" data-reveal>
+              <a class="btn primary" href="#corsi">Vedi i corsi</a>
+              <a class="btn" href="https://github.com/IngTorVergata">GitHub</a>
+            </div>
+          </div>
+          <!--figure-->
+        </section>
+
+        <section class="courses" id="corsi" aria-labelledby="corsi-title">
+          <div class="section-head">
+            <h2 id="corsi-title">Corsi</h2>
+            <p class="count"><!--count--></p>
+          </div>
+          <!--courses-->
+        </section>
+      </main>
+
+      <footer>
+        <p>Progetto di studio indipendente, non affiliato all’Università di Roma Tor Vergata. Note e codice di ogni corso hanno la licenza indicata nel loro repository.</p>
+      </footer>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
