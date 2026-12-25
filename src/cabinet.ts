@@ -1,12 +1,12 @@
 // The hero figure: a library card catalogue drawn with the anatomy kit (vendor/anatomy). One labelled drawer per course,
 // in the order of the list; a course with notes stands open on its index cards, a course in preparation is closed and
-// its drawer is still empty. The build draws it once (vite.config.ts) and the page redraws only the drawer that moves
-// (src/main.ts).
+// its drawer is still empty. Every drawer links to its course. The build draws it once (vite.config.ts) and the page
+// redraws only the drawer that moves (src/main.ts).
 import * as k from '../vendor/anatomy/iso-kit.ts';
 import type { LineStyle, Plan, Point3, Projection, SolidPaths, SolidStyle } from '../vendor/anatomy/iso-kit.ts';
 
 export const WIDTH = 560;
-export const HEIGHT = 460;
+export const HEIGHT = 540;
 const COLS = 6;
 const ROWS = 6;
 const FRONT_W = 40; // a drawer front, in world units (about 1 mm of a real catalogue)
@@ -28,7 +28,7 @@ export const projection = () =>
     [...k.boxCorners(PLINTH, 0, TOP + 7), [BODY.x, FACE + OUT_MAX + 3, Z0], [BODY.x + BODY.w, FACE + OUT_MAX + 3, TOP]],
     WIDTH,
     HEIGHT,
-    { pad: 28, azimuth: 52 },
+    { pad: 12, azimuth: 52 },
   );
 
 const S = (paths: SolidPaths, style: SolidStyle) => k.solidSvg(paths, style);
@@ -108,7 +108,7 @@ function desk(P: Projection, z: number) {
   return out.join('');
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 /**
  * Drawer `i`, pulled out by `out`. `code` is the course on its label (none: an empty card in the holder); the drawer of
@@ -157,6 +157,9 @@ export function drawerSvg(i: number, out: number, code: string | undefined, P: P
 export interface Drawer {
   code: string;
   notes: boolean;
+  name: string;
+  href: string;
+  status: string;
 }
 export function cabinetSvg(drawers: Drawer[], P = projection()) {
   const at = (i: number): Partial<Drawer> => drawers[i] ?? {};
@@ -174,6 +177,13 @@ export function cabinetSvg(drawers: Drawer[], P = projection()) {
         const { code, notes } = at(i);
         const attrs = code ? ` data-course="${esc(code)}"${notes ? ' data-notes' : ''}` : '';
         return `<g data-drawer="${i}"${attrs}>${drawerSvg(i, notes ? OUT_REST : 0, code, P, notes)}</g>`;
+      }),
+      // The links lie still on top, so a drawer sliding away from the pointer does not lose it. They are for the pointer
+      // only: keyboards and screen readers find the same links in the course list.
+      ...drawers.map((d, i) => {
+        const [x, z] = slot(i);
+        const y = FACE + (d.notes ? OUT_REST : 0) + 3;
+        return `<a href="${esc(d.href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-open="${esc(d.code)}" data-name="${esc(d.name)}" data-status="${esc(d.status)}"><path class="cab-hit" d="${onFront(x - GAP / 2, x + FRONT_W + GAP / 2, z - GAP / 2, z + FRONT_H + GAP / 2, y, P)}"/></a>`;
       }),
     ],
   });

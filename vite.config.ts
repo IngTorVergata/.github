@@ -1,8 +1,8 @@
 import { defineConfig, type Plugin } from 'vite';
 import { loadCourses, type LoadedCourse } from './build/courses.ts';
-import { count, courseList, jsonLd, llms, plate, robots, rootSitemap, sitemap } from './build/page.ts';
+import { count, courseList, firstCourse, jsonLd, levelNav, llms, path, plate, robots, rootSitemap, sitemap, state } from './build/page.ts';
 
-/** Fills index.html with the courses read from GitHub, and writes the files beside it for crawlers and AI assistants. */
+/** Fills the pages with the courses read from GitHub, and writes the files beside it for crawlers and AI assistants. */
 function courses(): Plugin {
   let data: Promise<LoadedCourse[]> | undefined;
   const load = () => (data ??= loadCourses());
@@ -10,11 +10,11 @@ function courses(): Plugin {
     name: 'courses',
     async transformIndexHtml(html: string) {
       const list = await load();
-      const fill = { '<!--jsonld-->': jsonLd(list), '<!--figure-->': plate(list), '<!--count-->': count(list), '<!--courses-->': courseList(list) };
-      return Object.entries(fill).reduce((out, [mark, value]) => {
-        if (!out.includes(mark)) throw new Error(`index.html: missing ${mark}`);
-        return out.replace(mark, () => value);
-      }, html);
+      const fill: Record<string, (c: LoadedCourse[]) => string> = { jsonld: jsonLd, figure: plate, state, first: firstCourse, path, count, levels: levelNav, courses: courseList };
+      return html.replace(/<!--(\w+)-->/g, (mark, name: string) => {
+        if (!fill[name]) throw new Error(`unknown placeholder ${mark}`);
+        return fill[name](list);
+      });
     },
     async generateBundle() {
       const list = await load();
@@ -27,4 +27,5 @@ function courses(): Plugin {
 export default defineConfig({
   base: './', // relative URLs: the build works at the domain root and under any path
   plugins: [courses()],
+  build: { rolldownOptions: { input: ['index.html', 'corsi/index.html'] } },
 });

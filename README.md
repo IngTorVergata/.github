@@ -14,10 +14,13 @@ npm run build   # controllo dei tipi (tsc), poi sito statico in dist/ (index.htm
 
 - `build/courses.ts` completa l'elenco con l'API di GitHub e, dal sito di ogni corso pubblicato, descrizione, numero
   di pagine e `llms.txt`.
+- `index.html` è la home (schedario, un esempio, gli anni); `corsi/index.html` è la pagina con tutti i corsi. Ogni corso
+  si apre in una nuova scheda: sugli appunti se ci sono, altrimenti sulla pagina dell'università.
 - `build/page.ts` scrive l'elenco, i dati strutturati e i file per motori di ricerca e assistenti AI.
 - `src/cabinet.ts` disegna lo schedario dell'apertura con il kit di [anatomy](https://github.com/wheresryan22/anatomy)
   (`vendor/anatomy/`, licenza MIT): un cassetto per corso.
-- `src/main.ts`: GSAP per l'entrata, anime.js per i cassetti, Motion per le schede; tutto fermo con "riduci movimento".
+- `src/main.ts` (home): GSAP per l'entrata, anime.js per i cassetti. `src/common.ts` (entrambe le pagine): font e Motion
+  per gli elenchi e i pulsanti. Tutto fermo con "riduci movimento".
 
 Per pubblicare gli appunti di un corso: rendere pubblico il suo repository, impostare il campo *Website* e indicare il
 repository nella riga del corso in `data/courses.ts`.

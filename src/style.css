@@ -65,7 +65,7 @@ a {
 }
 
 .wrap {
-  width: min(1120px, 100%);
+  width: min(1200px, 100%);
   margin: 0 auto;
   padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
 }
@@ -100,14 +100,18 @@ header nav a {
   text-decoration: none;
   transition: color 0.15s var(--ease);
 }
-header nav a:hover {
+header nav a:hover,
+header nav a[aria-current] {
   color: var(--ink);
+}
+header nav a[aria-current] {
+  font-weight: 600;
 }
 
 /* ---------- Hero: the words on the left, the catalogue on the right ---------- */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   align-items: center;
   gap: 48px;
   padding: 48px 0 64px;
@@ -205,24 +209,41 @@ h1 {
   position: absolute;
   white-space: nowrap;
 }
-[data-corner='fig'] {
-  top: 0;
-  left: 0;
-  color: var(--text);
-}
 [data-corner='title'] {
   top: 0;
-  right: 0;
-}
-[data-corner='hint'] {
-  bottom: 0;
   left: 0;
 }
-[data-corner='readout'] {
+[data-corner='hint'] {
+  top: 0;
+  right: 0;
+}
+[data-corner='name'] {
+  bottom: 0;
+  left: 0;
+  color: var(--ink);
+}
+[data-corner='status'] {
   right: 0;
   bottom: 0;
-  color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+/* The drawers are too small for a finger: on touch screens the figure is only a figure. */
+.cab-hit {
+  fill: transparent;
+  pointer-events: none;
+}
+[data-open] {
+  outline: 0; /* pointer only (tabindex -1): a click would leave a focus ring */
+}
+@media (hover: hover) {
+  .cab-hit {
+    pointer-events: all;
+  }
+}
+@media (hover: none) {
+  [data-corner='hint'] {
+    display: none;
+  }
 }
 .cab-hollow {
   fill: var(--anatomy-hi);
@@ -233,64 +254,257 @@ h1 {
   font-weight: 600;
 }
 
-/* ---------- Courses ---------- */
-.courses {
-  padding: 32px 0 96px;
-  scroll-margin-top: 24px;
+/* ---------- Home: the same question answered by theory, exercise and code; then the years ---------- */
+.block {
+  padding: 64px 0;
+  border-top: 1px solid var(--line);
 }
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
+.block-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 16px 48px;
+  margin-bottom: 32px;
+}
+.block-head p {
+  margin: 0;
+  text-wrap: pretty;
 }
 h2 {
-  font-size: 32px;
+  font-size: clamp(28px, 1.2vw + 20px, 36px);
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
-.count {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-.course {
+.sheet {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 24px;
-  margin-top: 12px;
-  padding: 24px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   border-radius: 16px;
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 4%);
 }
+.answer {
+  padding: 24px;
+}
+.answer + .answer {
+  border-top: 1px solid var(--line);
+}
+.answer.answer-code {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 2 / span 2;
+  border-top: 0;
+  border-left: 1px solid var(--line);
+}
+.answer h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.answer p {
+  margin: 4px 0 0;
+}
+.answer math {
+  margin: 20px 0 4px;
+  color: var(--ink);
+  font-size: 22px;
+}
+.answer dl {
+  margin: 16px 0 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.answer dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.answer dd {
+  margin: 0;
+}
+.answer .hit {
+  color: var(--green);
+  font-weight: 600;
+}
+.answer pre {
+  flex: 1;
+  margin: 16px 0;
+  padding: 16px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink);
+  font: 400 13px/1.7 var(--mono);
+}
+.answer pre b {
+  color: var(--green);
+  font-weight: 600;
+}
+.text-link {
+  align-self: flex-start;
+  color: var(--green);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+/* The mark of a link that opens a new tab, and its words for screen readers. */
+.arrow {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  flex: none;
+  vertical-align: -3px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.path {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+}
+.path h3 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 450 22px/1.3 var(--serif);
+}
+.path ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.path li a {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.path-year {
+  color: var(--ink);
+  font-weight: 600;
+}
+.path-names {
+  font-size: 15px;
+}
+.path li a:hover .path-year {
+  color: var(--green);
+}
+
+/* ---------- corsi/: every course by level and year ---------- */
+.courses-head {
+  padding: 48px 0 16px;
+}
+.quiet {
+  margin-left: 8px;
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.level {
+  padding: 48px 0;
+  scroll-margin-top: 8px;
+}
+.level + .level {
+  border-top: 1px solid var(--line);
+}
+/* The year stands in the margin and stays in view while its courses scroll past. */
+.year {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+  scroll-margin-top: 24px;
+}
+.year h3 {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  margin: 0;
+  padding-top: 16px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.course-list,
+.planned-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course-list + .planned-list {
+  margin-top: 12px;
+}
+.course {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--green), 0 1px 2px rgb(0 0 0 / 4%);
+}
 /* The signature: the course code in a drawer's label holder, two screws and a hairline frame. */
 .holder {
-  display: inline-block;
-  min-width: 64px;
-  padding: 8px 16px;
+  padding: 8px;
   border-radius: 6px;
   background:
     radial-gradient(circle at 6px 50%, var(--muted) 0 1px, transparent 1.5px),
     radial-gradient(circle at calc(100% - 6px) 50%, var(--muted) 0 1px, transparent 1.5px),
     var(--raised);
   box-shadow: inset 0 0 0 1px var(--line-2);
-  color: var(--green);
-  font: 600 14px/1 var(--mono);
+  color: var(--muted);
+  font: 600 13px/1 var(--mono);
   text-align: center;
 }
-.course h5 {
+.course .holder {
+  color: var(--green);
+}
+.course h4 {
   margin: 0;
   color: var(--ink);
   font-size: 20px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.4;
+}
+.course-link {
+  text-decoration: none;
+}
+.course-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.course-link:focus-visible {
+  outline: 0;
+}
+.course-link:focus-visible::after {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+.course:hover h4,
+.planned:hover .planned-go {
+  color: var(--green);
+}
+.course-code {
+  z-index: 1; /* above the link that covers the card */
 }
 .course-body p {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   max-width: 40rem;
 }
 .course .meta {
@@ -298,89 +512,33 @@ h2 {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-.course-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.course-actions .btn {
-  height: 40px;
-  padding: 0 16px;
-  font-size: 14px;
-}
-.soon {
-  align-self: center;
-  color: var(--muted);
-  font-size: 14px;
-}
-/* Degree levels and years: the level as a serif heading, each year a quiet label over its courses. */
-.level {
-  margin-top: 48px;
-}
-.level h3 {
-  margin: 0;
-  color: var(--ink);
-  font: 450 26px/1.2 var(--serif);
-  letter-spacing: -0.01em;
-}
-.year {
-  margin-top: 24px;
-}
-.year-title {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-/* Courses in preparation: one row each, holder, name, facts and the official course page. */
 .planned-list {
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
   border-radius: 16px;
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--line);
 }
+.planned-list li + li {
+  border-top: 1px solid var(--line);
+}
 .planned {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) auto auto;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  min-height: 56px;
-  padding: 8px 20px;
-  border-top: 1px solid var(--line);
-  outline-offset: -2px;
-  transition: background-color 0.15s var(--ease);
-}
-.planned:first-child {
-  border-top: 0;
-}
-.planned:hover,
-.planned:focus-visible {
-  background: #fdfbf7;
-}
-.planned .holder {
-  min-width: 0;
-  padding: 6px 8px;
-  color: var(--muted);
-  font-size: 13px;
+  padding: 12px 20px;
+  text-decoration: none;
 }
 .planned-name {
+  display: block;
   color: var(--ink);
   font-weight: 500;
 }
-.planned-meta {
+.planned-meta,
+.planned-go {
   color: var(--muted);
   font-size: 14px;
-  text-align: right;
 }
-.planned-link {
-  color: var(--green);
-  font-size: 14px;
-  font-weight: 500;
-  text-underline-offset: 3px;
+.planned-go {
   white-space: nowrap;
 }
 
@@ -409,11 +567,24 @@ footer p {
 }
 
 /* ---------- Small screens: everything stacks in reading order, the figure after the actions ---------- */
-@media (max-width: 900px) {
-  .hero {
+@media (max-width: 960px) {
+  .hero,
+  .block-head,
+  .sheet,
+  .path {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
     gap: 32px;
     padding: 24px 0 48px;
+  }
+  .answer.answer-code {
+    grid-area: auto;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .path {
+    gap: 32px;
   }
 }
 @media (max-width: 640px) {
@@ -428,33 +599,40 @@ footer p {
     border-radius: 12px;
   }
   .plate-corners {
-    inset: 12px 12px;
+    inset: 12px;
     font-size: 11px;
   }
   [data-corner='hint'] {
-    display: none; /* on a phone there is no pointer to hover with */
+    display: none;
   }
-  .course {
+  .block,
+  .level {
+    padding: 40px 0;
+  }
+  .courses-head {
+    padding-top: 24px;
+  }
+  .year {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 20px;
+    gap: 12px;
   }
-  .holder {
+  .year h3 {
+    position: static;
+    padding: 0;
+  }
+  .course,
+  .planned {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: start;
+    padding: 16px;
+  }
+  .course-code,
+  .planned-go {
+    grid-column: 2;
     justify-self: start;
   }
-  .course-actions {
-    justify-content: flex-start;
-  }
-  .planned {
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: 4px 12px;
-    padding: 12px 16px;
-  }
-  .planned .holder {
-    grid-row: span 3;
-    align-self: start;
-  }
-  .planned-meta {
-    text-align: left;
+  .course-code {
+    margin-top: 8px;
   }
 }
