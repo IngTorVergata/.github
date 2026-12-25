@@ -1,6 +1,6 @@
 // The courses on the site, chosen by hand: only the important and useful ones, not every exam. Years follow the
-// 2026/27 study plan of Ingegneria Informatica (curriculum "Sistemi software e Web"); a course from another degree says
-// so in `degrees`. `repo` is the course's repository in the organization: when it is public and has a website, the
+// 2026/27 study plans of Ingegneria Informatica (triennale, curriculum "Sistemi software e Web", and magistrale) and of
+// ICT and Internet Engineering (magistrale); a course from another degree says so in `degrees`. `repo` is the course's repository in the organization: when it is public and has a website, the
 // course shows its notes; otherwise it is "in preparazione". `official` is the course page of the university.
 //
 // Sources: inginformatica.uniroma2.it (piani di studio 2026/27), the 2026/27 guide of the Macroarea di Ingegneria
@@ -19,6 +19,8 @@ export interface Course {
 }
 
 const INF_LT = 'https://inginformatica.uniroma2.it/laurea/docenti-e-corsi-triennale/';
+const INF_LM = 'https://inginformatica.uniroma2.it/laurea-magistrale/docenti-e-corsi-magistrale/';
+const ICT = 'ICT and Internet Engineering';
 const page = (id: number, slug: string) => `https://didattica.uniroma2.it/informazioni/index/insegnamento/${id}-${slug}/0`;
 const INF = 'Ingegneria Informatica';
 
@@ -27,6 +29,7 @@ export const COURSES: Course[] = [
   { code: 'AM1', name: 'Analisi matematica I', level: 'triennale', year: 1, cfu: 12, degrees: [INF], official: page(224085, 'Analisi-Matematica-I') },
   { code: 'GEO', name: 'Geometria', level: 'triennale', year: 1, cfu: 9, degrees: [INF], official: INF_LT },
   { code: 'FIS1', name: 'Fisica generale I', level: 'triennale', year: 1, cfu: 6, degrees: [INF], official: page(225056, 'Fisica-Generale-I') },
+  { code: 'FDI', name: 'Fondamenti di informatica', level: 'triennale', year: 1, cfu: 12, degrees: [INF], official: page(223916, 'Fondamenti-Di-Informatica') },
   // Triennale, 2° anno
   { code: 'AM2', name: 'Analisi matematica II', level: 'triennale', year: 2, cfu: 6, degrees: [INF], official: page(224002, 'Analisi-Matematica-II') },
   { code: 'FIS2', name: 'Fisica generale II', level: 'triennale', year: 2, cfu: 6, degrees: [INF], official: page(224275, 'Fisica-Generale-II') },
@@ -41,7 +44,19 @@ export const COURSES: Course[] = [
   { code: 'IIW', name: 'Ingegneria di Internet e Web', level: 'triennale', year: 3, cfu: 9, degrees: [INF], official: INF_LT },
   { code: 'RO', name: 'Ricerca operativa', level: 'triennale', year: 3, cfu: 6, degrees: [INF], official: page(224276, 'Ricerca-Operativa') },
   { code: 'CEM', name: 'Campi elettromagnetici', level: 'triennale', year: 3, cfu: 9, degrees: ['Ingegneria di Internet', 'Ingegneria Elettronica'], official: page(224384, 'Campi-Elettromagnetici') },
-  // Magistrale in Ingegneria Informatica
-  { code: 'SERT', name: 'Sistemi embedded e real-time', level: 'magistrale', year: 1, cfu: 6, degrees: [INF], official: page(225004, 'Sistemi-Embedded-E-Real-Time'), note: 'ad anni alterni: erogato nel 2026/27', repo: 'sert' },
+  { code: 'AEL', name: 'Automi e linguaggi', level: 'triennale', year: 3, cfu: 6, degrees: [INF], official: page(223915, 'Automi-E-Linguaggi') },
+  { code: 'BD', name: 'Basi di dati', level: 'triennale', year: 3, cfu: 9, degrees: [INF], official: page(224008, 'Basi-Di-Dati') },
+  { code: 'ISW', name: 'Ingegneria del software', level: 'triennale', year: 3, cfu: 12, degrees: [INF], official: page(224099, 'Ingegneria-Del-Software-E-Progettazione-Web') },
+  { code: 'FIA', name: 'Fondamenti di intelligenza artificiale', level: 'triennale', year: 3, cfu: 6, degrees: [INF], official: INF_LT },
+  // Magistrale: Ingegneria Informatica (LM-32) and ICT and Internet Engineering (LM-27)
+  { code: 'ML', name: 'Machine learning', level: 'magistrale', year: 1, cfu: 9, degrees: [INF], official: page(224134, 'Machine-Learning') },
+  { code: 'SDCC', name: 'Sistemi distribuiti e cloud computing', level: 'magistrale', year: 1, cfu: 9, degrees: [INF], official: page(224287, 'Sistemi-Distribuiti-E-Cloud-Computing') },
+  { code: 'PMCS', name: 'Performance modeling of computer systems and networks', level: 'magistrale', year: 1, cfu: 9, degrees: [INF], official: INF_LM },
+  { code: 'ITP', name: 'Internet technology and protocols', level: 'magistrale', year: 1, cfu: 9, degrees: [ICT], official: page(224686, 'Internet-Technology-And-Protocols') },
+  { code: 'MWN', name: 'Mobile wireless networks', level: 'magistrale', year: 1, cfu: 9, degrees: [ICT], official: page(224565, 'Mobile-Wireless-Networks') },
+  { code: 'NS', name: 'Network security', level: 'magistrale', year: 1, cfu: 9, degrees: [ICT], official: page(224583, 'Network-Security'), note: '1° o 2° anno, anche da 6 CFU' },
+  { code: 'SERT', name: 'Sistemi embedded e real-time', level: 'magistrale', year: 1, cfu: 6, degrees: [INF], official: page(225004, 'Sistemi-Embedded-E-Real-Time'), note: '1° o 2° anno, ad anni alterni: erogato nel 2026/27', repo: 'sert' },
   { code: 'AOS', name: 'Sistemi operativi avanzati e sicurezza dei sistemi', level: 'magistrale', year: 2, cfu: 9, degrees: [INF], official: page(224587, 'Sistemi-Operativi-Avanzati'), repo: 'aos' },
+  { code: 'SCPA', name: 'Sistemi di calcolo parallelo e applicazioni', level: 'magistrale', year: 2, cfu: 9, degrees: [INF], official: page(224430, 'Sistemi-Di-Calcolo-Parallelo-E-Applicazioni') },
+  { code: 'NSD', name: 'Network and systems defence', level: 'magistrale', year: 2, cfu: 9, degrees: [ICT], official: page(224504, 'Network-And-Systems-Defence') },
 ];

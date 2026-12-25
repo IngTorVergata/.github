@@ -62,7 +62,7 @@ export function courseList(courses: C[]) {
   }).join('\n        ');
 }
 
-// shortcut: one drawer per course, up to 20; a twenty-first course needs a taller catalogue in cabinet.ts
+// shortcut: one drawer per course, up to 36; a thirty-seventh course needs a bigger catalogue in cabinet.ts
 const drawers = (courses: C[]) => courses.slice(0, DRAWERS).map((c) => ({ code: c.code, notes: hasNotes(c) }));
 
 export function plate(courses: C[]) {

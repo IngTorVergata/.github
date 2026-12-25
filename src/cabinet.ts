@@ -7,8 +7,8 @@ import type { LineStyle, Plan, Point3, Projection, SolidPaths, SolidStyle } from
 
 export const WIDTH = 560;
 export const HEIGHT = 460;
-const COLS = 4;
-const ROWS = 5;
+const COLS = 6;
+const ROWS = 6;
 const FRONT_W = 40; // a drawer front, in world units (about 1 mm of a real catalogue)
 const FRONT_H = 22;
 const GAP = 4;
