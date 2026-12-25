@@ -1,14 +1,14 @@
-import { defineConfig } from 'vite';
-import { loadCourses } from './build/courses.mjs';
-import { count, courseList, jsonLd, llms, plate, robots, rootSitemap, sitemap } from './build/page.mjs';
+import { defineConfig, type Plugin } from 'vite';
+import { loadCourses, type LoadedCourse } from './build/courses.ts';
+import { count, courseList, jsonLd, llms, plate, robots, rootSitemap, sitemap } from './build/page.ts';
 
 /** Fills index.html with the courses read from GitHub, and writes the files beside it for crawlers and AI assistants. */
-function courses() {
-  let data;
+function courses(): Plugin {
+  let data: Promise<LoadedCourse[]> | undefined;
   const load = () => (data ??= loadCourses());
   return {
     name: 'courses',
-    async transformIndexHtml(html) {
+    async transformIndexHtml(html: string) {
       const list = await load();
       const fill = { '<!--jsonld-->': jsonLd(list), '<!--figure-->': plate(list), '<!--count-->': count(list), '<!--courses-->': courseList(list) };
       return Object.entries(fill).reduce((out, [mark, value]) => {

@@ -261,7 +261,7 @@ h2 {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   gap: 24px;
-  margin-top: 24px;
+  margin-top: 12px;
   padding: 24px;
   border-radius: 16px;
   background: var(--card);
@@ -282,7 +282,7 @@ h2 {
   font: 600 14px/1 var(--mono);
   text-align: center;
 }
-.course h3 {
+.course h5 {
   margin: 0;
   color: var(--ink);
   font-size: 20px;
@@ -314,9 +314,74 @@ h2 {
   color: var(--muted);
   font-size: 14px;
 }
-.empty {
-  margin: 24px 0 0;
+/* Degree levels and years: the level as a serif heading, each year a quiet label over its courses. */
+.level {
+  margin-top: 48px;
+}
+.level h3 {
+  margin: 0;
+  color: var(--ink);
+  font: 450 26px/1.2 var(--serif);
+  letter-spacing: -0.01em;
+}
+.year {
+  margin-top: 24px;
+}
+.year-title {
+  margin: 0 0 4px;
   color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Courses in preparation: one row each, holder, name, facts and the official course page. */
+.planned-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.planned {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--line);
+  outline-offset: -2px;
+  transition: background-color 0.15s var(--ease);
+}
+.planned:first-child {
+  border-top: 0;
+}
+.planned:hover,
+.planned:focus-visible {
+  background: #fdfbf7;
+}
+.planned .holder {
+  min-width: 0;
+  padding: 6px 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.planned-name {
+  color: var(--ink);
+  font-weight: 500;
+}
+.planned-meta {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: right;
+}
+.planned-link {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 500;
+  text-underline-offset: 3px;
+  white-space: nowrap;
 }
 
 footer {
@@ -330,7 +395,7 @@ footer p {
   max-width: 48rem;
 }
 
-/* ---------- Entrance (src/main.js): hidden until GSAP shows it, never longer than 2 s if the script fails ---------- */
+/* ---------- Entrance (src/main.ts): hidden until GSAP shows it, never longer than 2 s if the script fails ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     opacity: 0;
@@ -379,5 +444,17 @@ footer p {
   }
   .course-actions {
     justify-content: flex-start;
+  }
+  .planned {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 12px 16px;
+  }
+  .planned .holder {
+    grid-row: span 3;
+    align-self: start;
+  }
+  .planned-meta {
+    text-align: left;
   }
 }
