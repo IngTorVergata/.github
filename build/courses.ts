@@ -48,6 +48,6 @@ export async function loadCourses({ token = process.env.GITHUB_TOKEN } = {}): Pr
   const auth: Headers = token ? { Authorization: `Bearer ${token}` } : {};
   // A rate-limited API must fail the build, not quietly mark every course as unpublished.
   const limit = await get('https://api.github.com/rate_limit', auth);
-  if (!limit || ((await limit.json()) as { resources: { core: { remaining: number } } }).resources.core.remaining < COURSES.length) throw new Error('GitHub API rate limit reached: set GITHUB_TOKEN');
+  if (!limit || ((await limit.json()) as { resources: { core: { remaining: number } } }).resources.core.remaining < COURSES.filter((c) => c.repo).length) throw new Error('GitHub API rate limit reached: set GITHUB_TOKEN');
   return Promise.all(COURSES.map(async (c) => ({ ...c, ...(c.repo ? await repoFacts(c.repo, auth) : {}) })));
 }

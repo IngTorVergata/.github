@@ -22,25 +22,44 @@
   </head>
   <body>
     <a class="skip" href="#contenuto">Vai al contenuto</a>
-    <div class="wrap">
-      <header class="top" data-reveal>
-        <a class="brand" href="./" aria-current="page"><img src="/logo-96.png" alt="" width="32" height="32" /><span>IngTorVergata</span></a>
-        <nav aria-label="Principale"><a href="./corsi/">Corsi</a><a href="https://github.com/IngTorVergata">GitHub</a></nav>
-      </header>
-
-      <main id="contenuto">
-        <section class="hero">
+    <main id="contenuto">
+      <section class="journey">
+        <div class="stage iso" data-theme="light">
+          <svg class="world" aria-hidden="true"><g data-camera><g data-back></g><g data-cat></g></g></svg>
+          <header class="top" data-reveal>
+            <a class="brand" href="./" aria-current="page"><img src="/logo-96.png" alt="" width="32" height="32" /><span>IngTorVergata</span></a>
+            <nav aria-label="Principale"><a href="./corsi/">Corsi</a><a href="https://github.com/IngTorVergata">GitHub</a></nav>
+          </header>
           <div class="hero-text">
             <h1 data-reveal>Gli appunti di Ingegneria a Tor Vergata, corso per corso</h1>
             <p class="lead" data-reveal>Teoria in italiano, esercizi svolti e codice che ne verifica i risultati. <!--state--></p>
             <div class="actions" data-reveal>
-              <a class="btn primary" href="./corsi/">Sfoglia i corsi</a>
-              <!--first-->
+              <a class="btn primary" href="#scrivania">Vai ai corsi</a>
+              <button class="btn" type="button" data-film><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>Guarda l’animazione</button>
             </div>
           </div>
-          <!--figure-->
-        </section>
+          <div class="captions" aria-hidden="true">
+            <!--captions-->
+          </div>
+          <button class="poke" type="button" aria-label="Tocca Vergatto, il gatto"></button>
+          <p class="bubble" role="status" hidden></p>
+        </div>
+      </section>
 
+      <section class="desk" id="scrivania" aria-labelledby="corsi-titolo">
+        <div class="screen">
+          <div class="menubar"><h2 id="corsi-titolo">I corsi</h2><span><!--count--></span></div>
+          <div class="folders">
+            <!--desktop-->
+          </div>
+          <div class="terminal">
+            <output>Benvenuto. Scrivi help, se hai coraggio.</output>
+            <form><label for="riga">$<span class="sr"> Terminale</span></label><input id="riga" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" /></form>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap">
         <section class="block" aria-labelledby="metodo">
           <div class="block-head">
             <h2 id="metodo">Una domanda, tre risposte che coincidono</h2>
@@ -82,22 +101,15 @@ $ fdt-calc circuits 10 0.02
             </div>
           </div>
         </section>
+      </div>
+    </main>
 
-        <section class="block" aria-labelledby="percorso">
-          <div class="block-head">
-            <h2 id="percorso">I corsi, anno per anno</h2>
-            <p>Solo quelli che servono davvero, fra Informatica, Elettronica e Internet.</p>
-          </div>
-          <div class="path">
-          <!--path-->
-          </div>
-        </section>
-      </main>
-
+    <div class="wrap">
       <footer>
         <p>Progetto di studio indipendente, non affiliato all’Università di Roma Tor Vergata. Note e codice di ogni corso hanno la licenza indicata nel loro repository.</p>
       </footer>
     </div>
+    <!--film-->
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

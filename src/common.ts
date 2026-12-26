@@ -7,7 +7,7 @@ import { animate, inView, press } from 'motion';
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (!still) {
-  const REVEAL = '.sheet, .path-level, .course-list, .planned-list';
+  const REVEAL = '.sheet, .course-list, .planned-list';
   const seen = new WeakSet();
   // Only what is still below the fold: hiding what the reader already sees would blink.
   for (const el of document.querySelectorAll<HTMLElement>(REVEAL)) {

@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import { loadCourses, type LoadedCourse } from './build/courses.ts';
-import { count, courseList, firstCourse, jsonLd, levelNav, llms, path, plate, robots, rootSitemap, sitemap, state } from './build/page.ts';
+import { captions, count, courseList, desktop, film, jsonLd, levelNav, llms, robots, rootSitemap, sitemap, state } from './build/page.ts';
 
 /** Fills the pages with the courses read from GitHub, and writes the files beside it for crawlers and AI assistants. */
 function courses(): Plugin {
@@ -10,7 +10,7 @@ function courses(): Plugin {
     name: 'courses',
     async transformIndexHtml(html: string) {
       const list = await load();
-      const fill: Record<string, (c: LoadedCourse[]) => string> = { jsonld: jsonLd, figure: plate, state, first: firstCourse, path, count, levels: levelNav, courses: courseList };
+      const fill: Record<string, (c: LoadedCourse[]) => string> = { jsonld: jsonLd, state, captions, desktop, film, count, levels: levelNav, courses: courseList };
       return html.replace(/<!--(\w+)-->/g, (mark, name: string) => {
         if (!fill[name]) throw new Error(`unknown placeholder ${mark}`);
         return fill[name](list);
