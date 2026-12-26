@@ -23,6 +23,8 @@ for (const step of 'xxxyyxxxyyxxxx') {
   ROUTE.push(step === 'x' ? [x + PITCH, y] : [x, y - PITCH]);
 }
 export const LAST = ROUTE.length - 1;
+/** After the last tile the road starts again: one more step is the first tile of a new lap, moved here on the plan. */
+export const LAP: Plane = [ROUTE[LAST][0] + PITCH, ROUTE[LAST][1]];
 /** The tile where each area gives its part, in the order of data/areas.ts. */
 export const STOPS = [1, 4, 6, 9, 11];
 export const HOLE = 12; // the missing tile, right after the tail: only who can keep the balance jumps over it
@@ -117,11 +119,16 @@ function landmark(n: number) {
   return LANDMARKS[n](alongX ? x : x - 66, alongX ? y - 66 : y);
 }
 
-/** The still parts, as SVG, the farthest first. */
+
+/** The still parts, as SVG, the farthest first: one lap of the road, then the start of the next, as far as a wide window sees. */
 export function worldSvg() {
-  const things: [Plane, string][] = ROUTE.map((at, i) => [at, i === HOLE ? hole() : tile(i)]);
+  const [x, y] = k.iso([...LAP, 0], P);
+  return `<g data-lap>${road(LAST, PLACES.length)}</g><g transform="translate(${x} ${y})">${road(7, 1)}</g>`;
+}
+function road(last: number, landmarks: number) {
+  const things: [Plane, string][] = ROUTE.slice(0, last + 1).map((at, i) => [at, i === HOLE ? hole() : tile(i)]);
   things.sort((a, b) => k.depthOf([...a[0], 0], P) - k.depthOf([...b[0], 0], P));
-  return PLACES.map((_, n) => `<g data-landmark="${n}">${landmark(n)}</g>`).join('') + things.map(([, svg]) => svg).join('');
+  return PLACES.slice(0, landmarks).map((_, n) => `<g data-landmark="${n}">${landmark(n)}</g>`).join('') + things.map(([, svg]) => svg).join('');
 }
 
 /* ---------- Vergatto: a box that becomes a cat. Every part grows with its own number, from 0 to 1 ---------- */
@@ -130,25 +137,18 @@ export interface Pose {
   /** One per area: legs, eyes, muzzle and whiskers, ears, tail. */
   parts: number[];
   z: number; // height of the feet above the ground
-  sit: number; // 1 folds the legs
   eyes: number; // 1 open, 0 shut
   look: number; // -1 left, 1 right
   wag: number; // -1 … 1
-  screen: number; // the face becomes a screen, 0 … 1
 }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const floorOf = (pose: Pose) => TILE_TOP + pose.z + LEGS * pose.parts[0] * (1 - 0.8 * pose.sit);
+const floorOf = (pose: Pose) => TILE_TOP + pose.z + LEGS * pose.parts[0];
 /** A point of the face: across, and up from the bottom of the box. */
 const onFace = (pose: Pose, x: number, up: number): Flat => k.iso([x, D / 2, floorOf(pose) + up], P);
 /** The dark opening the eyes look from: the handle of the box at first, then the whole face. */
 const pane = (pose: Pose) => {
   const p = pose.parts[1];
   return { half: mix(10, 16.5, p), low: mix(16, 6, p), high: mix(24, 27, p), r: mix(3.9, 4, p) };
-};
-/** The corners of the face: top left, top right, bottom left. An affine map takes a page onto it. */
-export const glass = (pose: Pose): [Flat, Flat, Flat] => {
-  const { half, low, high } = pane(pose);
-  return [onFace(pose, -half, high), onFace(pose, half, high), onFace(pose, -half, low)];
 };
 const smooth = (points: Flat[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
 
@@ -198,7 +198,12 @@ export function catSvg(pose: Pose) {
     out.push(`<path class="mouth" d="${smooth(mouth.map(([x, up]) => face(at + x * m, up)))}"/>`);
     for (const side of [-1, 1]) for (const [n, up] of [14, 11.5, 9].entries()) out.push(`<path class="whisker" d="${smooth([face(side * 17.5, up), face(side * (17.5 + 13 * m), up + (1 - n) * 2.6)])}"/>`);
   }
-  if (pose.screen > 0) out.push(`<path class="pane-on" style="opacity:${pose.screen}" d="${rounded}"/>`);
   return `<g class="cat" style="--sight:${Math.round(clamp(sight) * 100)}%">${out.join('')}</g>`;
 }
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+/** A piece of the road for corsi/: the landmark of an area (in the order of data/areas.ts) with Vergatto, complete, in front. */
+export const scene = (area: number) => {
+  const tile = box({ x: -TILE / 2, y: -TILE / 2, w: TILE, d: TILE, r: 7 }, 0, TILE_TOP, { tone: 'mid' }, 0.8);
+  return LANDMARKS[area](0, -66) + tile + catSvg({ parts: [1, 1, 1, 1, 1], z: 0, eyes: 1, look: 0.6, wag: 0.4 });
+};

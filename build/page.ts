@@ -1,6 +1,7 @@
-// The HTML and text that depend on the courses: the list by degree level and year (corsi/), the captions and the
-// desktop of the home page, the structured data, and the files at the root of the site for search engines and AI assistants (robots.txt, sitemap.xml, llms.txt).
-import { AREAS } from '../data/areas.ts';
+// The HTML and text that depend on the courses: the list by degree level and year (corsi/), the captions of the
+// home page, the structured data, and the files at the root of the site for search engines and AI assistants (robots.txt, sitemap.xml, llms.txt).
+import { AREAS, type Area } from '../data/areas.ts';
+import { scene } from '../src/world.ts';
 import { ORG, type LoadedCourse as C } from './courses.ts';
 
 export const SITE = 'https://ingtorvergata.github.io/';
@@ -12,7 +13,6 @@ const esc = (s: unknown) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;
 const date = (iso: string) => new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const hasNotes = (c: C) => Boolean(c.site);
-const status = (c: C) => (hasNotes(c) ? (c.pages ? plural(c.pages, 'pagina', 'pagine') : 'appunti disponibili') : 'in preparazione');
 const LEVELS: [C['level'], string][] = [
   ['triennale', 'Triennale'],
   ['magistrale', 'Magistrale'],
@@ -29,24 +29,35 @@ const plan = (courses: C[]) =>
 const NEW_TAB = 'target="_blank" rel="noopener"';
 const ARROW = '<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg><span class="sr">(si apre in una nuova scheda)</span>';
 const courseUrl = (c: C) => c.site ?? c.official;
-const facts = (c: C) => [`${c.cfu} CFU`, c.degrees.join(', '), c.note].filter(Boolean).join(' · ');
+/** Most courses are from Ingegneria Informatica, which the page says once: only the others name their degree. */
+const facts = (c: C) => [`${c.cfu} CFU`, c.degrees.join() === 'Ingegneria Informatica' ? '' : c.degrees.join(', '), c.note].filter(Boolean).join(' · ');
 
-/** A course with notes: a full card; the main link covers it, the code link stays on top. */
-const card = (c: C) => `<li class="course">
-                <span class="holder" aria-hidden="true">${esc(c.code)}</span>
-                <div class="course-body">
-                  <h4><a class="course-link" href="${esc(courseUrl(c))}" ${NEW_TAB}>${esc(c.name)} ${ARROW}</a></h4>
-                  ${c.description ? `<p>${esc(c.description)}</p>` : ''}
-                  <p class="meta">${esc([facts(c), c.pages && plural(c.pages, 'pagina', 'pagine'), c.updated && `aggiornato il ${date(c.updated)}`].filter(Boolean).join(' · '))}</p>
-                </div>
-                ${c.repoUrl ? `<a class="btn course-code" href="${esc(c.repoUrl)}" ${NEW_TAB}>Codice ${ARROW}</a>` : ''}
-              </li>`;
+/** A course with notes: what it is about, its sections, each a link, and a piece of the road of the home. */
+const featured = (c: C) => {
+  const half = Math.ceil((c.sections?.length ?? 0) / 2);
+  return `<li class="course" id="${esc(c.code.toLowerCase())}">
+            <div class="drawing iso" data-theme="light" aria-hidden="true"><svg class="iso-svg" viewBox="${VIEWS[c.area]}">${scene(AREAS.findIndex((a) => a.id === c.area))}</svg></div>
+            <div class="course-body">
+              <h3><a href="${esc(courseUrl(c))}" ${NEW_TAB}>${esc(c.name)} ${ARROW}</a></h3>
+              <p>${esc(c.about)}</p>
+              <p class="meta">${esc([`${c.year}° anno`, facts(c), c.language && `programmi in ${c.language}`, c.updated && `aggiornato il ${date(c.updated)}`].filter(Boolean).join(' · '))}</p>
+              ${c.sections?.length ? `<ol class="sections" style="--half:${half}" aria-label="Sezioni di ${esc(c.name)}">${c.sections.map((s) => `<li><a href="${esc(s.url)}" ${NEW_TAB}><span>${esc(s.number)}</span>${esc(s.title)}<span class="sr"> (si apre in una nuova scheda)</span></a></li>`).join('')}</ol>` : ''}
+              <div class="actions"><a class="btn primary" href="${esc(courseUrl(c))}" ${NEW_TAB}>Apri gli appunti ${ARROW}</a>${c.repoUrl ? `<a class="btn" href="${esc(c.repoUrl)}" ${NEW_TAB}>Codice ${ARROW}</a>` : ''}</div>
+            </div>
+          </li>`;
+};
+/** The frame of each drawing, measured in the browser with getBBox. */
+const VIEWS: Record<Area, string> = { basi: '-91 -175 274 221', elettrica: '-91 -195 246 241', calcolo: '-91 -175 279 221', reti: '-91 -339 246 385', decisioni: '-91 -222 264 269' };
 
-/** A course in preparation: the whole row opens the university's page (its own, or the list of the degree). */
-const row = (c: C) => `<li><a class="planned" href="${esc(courseUrl(c))}" ${NEW_TAB}>
-                <span class="holder" aria-hidden="true">${esc(c.code)}</span>
-                <span class="planned-text"><span class="planned-name">${esc(c.name)}</span> <span class="planned-meta">${esc(facts(c))}</span></span>
-                <span class="planned-go">${c.official.includes('/insegnamento/') ? 'Programma ufficiale' : 'Elenco insegnamenti'} ${ARROW}</span>
+/** corsi/: the courses that can be read today. */
+export const ready = (courses: C[]) => courses.filter(hasNotes).map(featured).join('\n          ');
+
+/** A course in the study plan: the whole entry is a link. */
+const entry = (c: C) => `<li><a class="entry" href="${esc(courseUrl(c))}" ${NEW_TAB}${hasNotes(c) ? ' data-notes' : ''}>
+                <span class="entry-name">${esc(c.name)}</span>
+                <span class="entry-about">${esc(c.about)}</span>
+                <span class="entry-meta">${hasNotes(c) ? '<b>Appunti</b> · ' : ''}${esc(facts(c))}</span>
+                ${ARROW}
               </a></li>`;
 
 /** corsi/: every course, by level and year. */
@@ -56,16 +67,14 @@ export const courseList = (courses: C[]) =>
       ({ level, title, years }) => `<section class="level" id="${level}" aria-labelledby="${level}-title">
           <h2 id="${level}-title">${title}</h2>
           ${years
-            .map(({ y, id, list }) => {
-              const ready = list.filter(hasNotes), planned = list.filter((c) => !hasNotes(c));
-              return `<div class="year" id="${id}">
+            .map(
+              ({ y, id, list }) => `<div class="year" id="${id}">
             <h3>${y}° anno</h3>
-            <div>
-              ${ready.length ? `<ul class="course-list">${ready.map(card).join('\n              ')}</ul>` : ''}
-              ${planned.length ? `<ul class="planned-list">\n              ${planned.map(row).join('\n              ')}\n              </ul>` : ''}
-            </div>
-          </div>`;
-            })
+            <ul class="entries">
+              ${list.map(entry).join('\n              ')}
+            </ul>
+          </div>`,
+            )
             .join('\n          ')}
         </section>`,
     )
@@ -79,22 +88,6 @@ export const levelNav = (courses: C[]) =>
 
 /** Home: what each area gives to the mascot on its way. */
 export const captions = () => AREAS.map((a) => `<div class="caption" data-caption><p>${a.name}</p><p class="caption-gift">${a.gift}</p><p class="caption-why">${a.why}</p></div>`).join('\n            ');
-
-/** Home: the desktop at the end of the journey, an icon per course; those with notes are in colour. */
-export const desktop = (courses: C[]) =>
-  plan(courses)
-    .map(
-      ({ level, title, years }) => `<section class="folder" data-level="${level}">
-              <h3>${title}</h3>
-              <ul>
-                ${years
-                  .flatMap((y) => y.list)
-                  .map((c) => `<li><a class="icon" href="${esc(courseUrl(c))}" ${NEW_TAB} data-code="${esc(c.code)}" data-name="${esc(c.name)}"${hasNotes(c) ? ' data-notes' : ''}><span class="file" aria-hidden="true">${esc(c.code)}</span><span class="icon-name">${esc(c.name)}</span><span class="icon-status">${status(c)}</span><span class="sr">(si apre in una nuova scheda)</span></a></li>`)
-                  .join('\n                ')}
-              </ul>
-            </section>`,
-    )
-    .join('\n            ');
 
 /** Home: the film of the city (src/film.ts); at its end every area is a switch, with the courses about it. */
 export const film = (courses: C[]) => `<dialog class="film iso" aria-labelledby="film-titolo">
@@ -157,8 +150,8 @@ export function jsonLd(courses: C[]) {
 
 /** llms.txt (https://llmstxt.org): the organization, its courses with notes (and their llms.txt), the ones coming. */
 export function llms(courses: C[]) {
-  const ready = courses.filter(hasNotes).map((c) => `- [${c.name}](${c.site}): ${c.description ?? `${c.cfu} CFU, ${c.year}° anno ${c.level}`}${c.llms ? ` Indice per assistenti AI: ${c.llms}` : ''}`);
-  const planned = courses.filter((c) => !hasNotes(c)).map((c) => `- ${c.name} (${c.year}° anno ${c.level}, ${c.cfu} CFU): programma ufficiale ${c.official}`);
+  const ready = courses.filter(hasNotes).map((c) => `- [${c.name}](${c.site}): ${c.description ?? c.about}${c.llms ? ` Indice per assistenti AI: ${c.llms}` : ''}`);
+  const planned = courses.filter((c) => !hasNotes(c)).map((c) => `- ${c.name} (${c.year}° anno ${c.level}, ${c.cfu} CFU): ${c.about}. Programma ufficiale ${c.official}`);
   return [`# ${ORG}`, '', `> ${SUMMARY}`, '', `Tutti i corsi: ${SITE}corsi/ · Sorgenti: ${GITHUB}`, '', '## Corsi con appunti', '', ...(ready.length ? ready : ['Nessuno per ora.']), '', '## Optional', '', 'Corsi con appunti in preparazione:', '', ...planned, ''].join('\n');
 }
 

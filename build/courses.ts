@@ -1,6 +1,6 @@
 // The courses on the page: the hand-picked list in data/courses.ts, completed at build time from GitHub. A course whose
 // repository is public and has a website has notes: the build reads from that site its description, the number of
-// pages (sitemap.xml) and whether it offers llms.txt. Every other course is "in preparazione".
+// pages (sitemap.xml) and its sections (llms.txt). Every other course is "in preparazione".
 import { COURSES, type Course } from '../data/courses.ts';
 
 /** What GitHub and the course's own site say: present only when the repository is public. */
@@ -12,6 +12,13 @@ export interface Published {
   description?: string;
   pages?: number;
   llms?: string;
+  sections?: Section[];
+}
+/** A section of the notes, as the course's llms.txt lists it: "[2.1 · Title](url)". */
+export interface Section {
+  number: string;
+  title: string;
+  url: string;
 }
 export type LoadedCourse = Course & Published;
 type Headers = Record<string, string>;
@@ -30,8 +37,9 @@ async function siteFacts(site: string): Promise<Published> {
   const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1];
   const sitemap = await get(new URL('sitemap.xml', site));
   const pages = sitemap ? (await sitemap.text()).match(/<loc>/g)?.length : undefined;
-  const llms = (await get(new URL('llms.txt', site))) ? new URL('llms.txt', site).href : undefined;
-  return { description, pages, llms };
+  const index = await get(new URL('llms.txt', site));
+  const sections = index ? [...(await index.text()).matchAll(/^- \[(\d+\.\d+) · ([^\]]+)\]\((https:\/\/[^)\s]+)\)/gm)].map(([, number, title, url]) => ({ number, title, url })) : [];
+  return { description, pages, llms: index ? new URL('llms.txt', site).href : undefined, sections };
 }
 
 /** The public repository of a course, or nothing: a private or missing one reads as "not published yet". */

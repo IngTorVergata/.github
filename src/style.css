@@ -208,7 +208,7 @@ button.btn {
 }
 
 /* The anatomy kit on the site's paper. */
-.stage.iso[data-theme='light'] {
+:is(.stage, .drawing).iso[data-theme='light'] {
   --anatomy-card: var(--paper);
   --anatomy-paper: var(--paper);
   --anatomy-face: #ffffff;
@@ -302,9 +302,6 @@ button.btn {
   stroke: var(--edge);
   stroke-width: 1.2;
 }
-.pane-on {
-  fill: #e4ece2;
-}
 .bolt {
   fill: #e0a100;
 }
@@ -383,162 +380,23 @@ button.btn {
   pointer-events: none;
 }
 
-/* ---------- Home: the desktop on the screen, one icon per course ---------- */
-.screen {
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-  background: #e4ece2;
-  color: var(--ink);
-}
-.menubar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 24px;
-  background: var(--card);
-  font-size: 14px;
-}
-.menubar h2 {
-  font: 600 16px/1.6 var(--sans);
-  letter-spacing: 0;
-}
-.folders {
-  flex: 1;
-  align-content: center;
-  width: min(1248px, 100%);
-  margin: 0 auto;
-  padding: 24px;
-}
-.folder + .folder {
-  margin-top: 24px;
-}
-.folder h3 {
-  margin: 0 0 8px;
-  padding-left: 8px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.folder ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.icon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-  padding: 8px 4px;
-  border-radius: 10px;
-  font-size: 13px;
-  line-height: 1.3;
-  text-align: center;
-  text-decoration: none;
-  transition: background-color 0.15s var(--ease);
-}
-.icon:hover {
-  background: rgb(255 255 255 / 60%);
-}
-/* A sheet with a folded corner; the course code is its title. */
-.file {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 54px;
-  margin-bottom: 6px;
-  border-radius: 5px;
-  background: linear-gradient(225deg, transparent 8px, var(--card) 8.5px);
-  color: var(--muted);
-  font: 600 12px/1 var(--mono);
-}
-.icon[data-notes] .file {
-  background: linear-gradient(225deg, transparent 8px, var(--green) 8.5px);
-  color: #fff;
-}
-.icon-name {
-  font-weight: 500;
-}
-.icon-status {
-  color: #55594f;
-  font-size: 12px;
-}
-.icon[data-notes] .icon-status {
-  color: var(--green);
-  font-weight: 600;
-}
-.terminal {
-  width: min(560px, 100% - 48px);
-  margin: 0 auto 24px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: #f3efe6;
-  font: 400 14px/1.5 var(--mono);
-}
-.terminal output {
-  display: block;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.terminal form {
-  display: flex;
-  gap: 8px;
-}
-.terminal input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: 0; /* the caret and the ring of the window show the focus */
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 16px; /* below 16 px iOS zooms the page */
-}
-.terminal:focus-within {
-  outline: 2px solid var(--green);
-  outline-offset: 3px;
-}
-
-/* Without scripts there is no cat to touch and no terminal: the words, then the courses. */
+/* Without scripts there is no cat to touch: only the words. */
 .js .stage {
   min-height: 100svh;
 }
-html:not(.js) :is(.poke, .terminal, [data-film]) {
+html:not(.js) :is(.poke, [data-film]) {
   display: none;
 }
 
-/* With motion the stage holds still while the story scrolls, and the desktop waits right behind its last frame. */
+/* With motion the stage holds still while the story scrolls. */
 @media (prefers-reduced-motion: no-preference) {
   .js .journey {
-    height: 700svh;
+    height: 580svh;
   }
   .js .stage {
     position: sticky;
     top: 0;
     height: 100svh;
-  }
-  .js .desk {
-    position: relative;
-    z-index: 1;
-    margin-top: -100svh;
-    pointer-events: none;
-  }
-  .js .screen {
-    transform-origin: 0 0;
-    pointer-events: auto;
-  }
-  .js .screen.off {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .js .screen.flying {
-    will-change: transform;
-    pointer-events: none;
   }
 }
 
@@ -878,92 +736,10 @@ html:not(.js) :is(.poke, .terminal, [data-film]) {
   }
 }
 
-/* ---------- Home: the same question answered by theory, exercise and code ---------- */
-.block {
-  padding: 64px 0;
-  border-top: 1px solid var(--line);
-}
-.block-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 16px 48px;
-  margin-bottom: 32px;
-}
-.block-head p {
-  margin: 0;
-  text-wrap: pretty;
-}
 h2 {
   font-size: clamp(28px, 1.2vw + 20px, 36px);
   line-height: 1.15;
   letter-spacing: -0.02em;
-}
-.sheet {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 4%);
-}
-.answer {
-  padding: 24px;
-}
-.answer + .answer {
-  border-top: 1px solid var(--line);
-}
-.answer.answer-code {
-  display: flex;
-  flex-direction: column;
-  grid-area: 1 / 2 / span 2;
-  border-top: 0;
-  border-left: 1px solid var(--line);
-}
-.answer h3 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
-}
-.answer p {
-  margin: 4px 0 0;
-}
-.answer math {
-  margin: 20px 0 4px;
-  color: var(--ink);
-  font-size: 22px;
-}
-.answer dl {
-  margin: 16px 0 0;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.answer dl div {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-}
-.answer dd {
-  margin: 0;
-}
-.answer .hit {
-  color: var(--green);
-  font-weight: 600;
-}
-.answer pre {
-  flex: 1;
-  margin: 16px 0;
-  padding: 16px;
-  overflow-x: auto;
-  border-radius: 8px;
-  background: var(--raised);
-  color: var(--ink);
-  font: 400 13px/1.7 var(--mono);
-}
-.answer pre b {
-  color: var(--green);
-  font-weight: 600;
 }
 .text-link {
   align-self: flex-start;
@@ -993,9 +769,19 @@ h2 {
   white-space: nowrap;
 }
 
-/* ---------- corsi/: every course by level and year ---------- */
+/* ---------- corsi/: the courses to read, each with its index, then the study plan ---------- */
 .courses-head {
-  padding: 48px 0 16px;
+  padding: 48px 0 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px 48px;
+}
+.courses-head .lead {
+  margin: 0;
+}
+.courses-head .actions {
+  margin-top: 20px;
 }
 .quiet {
   margin-left: 8px;
@@ -1003,20 +789,113 @@ h2 {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
+.course-list,
+.sections,
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 4%);
+  scroll-margin-top: 24px;
+}
+.drawing {
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: var(--raised);
+}
+.drawing svg {
+  max-height: 340px;
+}
+.course-body {
+  padding: 32px;
+}
+.course h3 {
+  margin: 0;
+  color: var(--ink);
+  font: 450 clamp(24px, 1vw + 18px, 32px)/1.2 var(--serif);
+  letter-spacing: -0.02em;
+}
+.course h3 a {
+  text-decoration: none;
+}
+.course h3 a:hover {
+  color: var(--green);
+}
+.course-body > p {
+  margin: 8px 0 0;
+}
+.course-body > .meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+/* The index reads down the first column, then the second. */
+.sections {
+  display: grid;
+  grid-template-rows: repeat(var(--half), auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 32px;
+  margin-top: 24px;
+}
+.sections li {
+  border-top: 1px solid var(--line);
+}
+.sections a {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  padding: 8px 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 20px;
+  text-decoration: none;
+}
+.sections a > span:first-child {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sections a:hover,
+.sections a:hover > span:first-child {
+  color: var(--green);
+}
+.course .actions {
+  margin-top: 24px;
+}
+.plan-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 16px 48px;
+  margin-top: 96px;
+}
+.plan-head p {
+  margin: 0;
+  text-wrap: pretty;
+}
 .level {
-  padding: 48px 0;
+  padding-top: 48px;
   scroll-margin-top: 8px;
 }
-.level + .level {
-  border-top: 1px solid var(--line);
+.level:last-child {
+  padding-bottom: 96px;
+}
+.level h2 {
+  font-size: 24px;
 }
 /* The year stands in the margin and stays in view while its courses scroll past. */
 .year {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
   gap: 24px;
-  margin-top: 32px;
-  scroll-margin-top: 24px;
+  margin-top: 24px;
 }
 .year h3 {
   position: sticky;
@@ -1028,109 +907,51 @@ h2 {
   font-size: 16px;
   font-weight: 600;
 }
-.course-list,
-.planned-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
 }
-.course-list + .planned-list {
-  margin-top: 12px;
+.entries li {
+  border-top: 1px solid var(--line-2);
 }
-.course {
+.entry {
   position: relative;
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--green), 0 1px 2px rgb(0 0 0 / 4%);
-}
-/* The signature: the course code in a drawer's label holder, two screws and a hairline frame. */
-.holder {
-  padding: 8px;
-  border-radius: 6px;
-  background:
-    radial-gradient(circle at 6px 50%, var(--muted) 0 1px, transparent 1.5px),
-    radial-gradient(circle at calc(100% - 6px) 50%, var(--muted) 0 1px, transparent 1.5px),
-    var(--raised);
-  box-shadow: inset 0 0 0 1px var(--line-2);
-  color: var(--muted);
-  font: 600 13px/1 var(--mono);
-  text-align: center;
-}
-.course .holder {
-  color: var(--green);
-}
-.course h4 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.course-link {
-  text-decoration: none;
-}
-.course-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-}
-.course-link:focus-visible {
-  outline: 0;
-}
-.course-link:focus-visible::after {
-  outline: 2px solid var(--green);
-  outline-offset: 3px;
-}
-.course:hover h4,
-.planned:hover .planned-go {
-  color: var(--green);
-}
-.course-code {
-  z-index: 1; /* above the link that covers the card */
-}
-.course-body p {
-  margin: 4px 0 0;
-  max-width: 40rem;
-}
-.course .meta {
-  color: var(--muted);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.planned-list {
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.planned-list li + li {
-  border-top: 1px solid var(--line);
-}
-.planned {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 20px;
-  text-decoration: none;
-}
-.planned-name {
   display: block;
-  color: var(--ink);
-  font-weight: 500;
+  height: 100%;
+  padding: 16px 32px 20px 0;
+  text-decoration: none;
 }
-.planned-meta,
-.planned-go {
+.entry > span:not(.sr) {
+  display: block;
+}
+.entry-name {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 17px;
+  transition: color 0.15s var(--ease);
+}
+.entry:hover .entry-name,
+.entry-meta b {
+  color: var(--green);
+}
+.entry-meta b {
+  font-weight: 600;
+}
+.entry-about {
+  font-size: 15px;
+  text-wrap: pretty;
+}
+.entry-meta {
+  margin-top: 4px;
   color: var(--muted);
   font-size: 14px;
 }
-.planned-go {
-  white-space: nowrap;
+.entry .arrow {
+  position: absolute;
+  top: 22px;
+  right: 8px;
+  color: var(--muted);
 }
 
 footer {
@@ -1159,14 +980,10 @@ footer p {
 
 /* ---------- Small screens: everything stacks in reading order ---------- */
 @media (max-width: 960px) {
-  .block-head,
-  .sheet {
+  .courses-head,
+  .plan-head,
+  .course {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .answer.answer-code {
-    grid-area: auto;
-    border-top: 1px solid var(--line);
-    border-left: 0;
   }
   .hero-text {
     padding-top: 16px;
@@ -1194,37 +1011,31 @@ footer p {
   header nav {
     gap: 16px;
   }
-  .folder ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .block,
-  .level {
-    padding: 40px 0;
-  }
   .courses-head {
-    padding-top: 24px;
+    padding: 24px 0 40px;
   }
-  .year {
+  .plan-head {
+    margin-top: 64px;
+  }
+  .drawing svg {
+    max-height: 180px;
+  }
+  .course-body {
+    padding: 24px 20px;
+  }
+  .sections {
+    display: block;
+  }
+  .sections a {
+    padding: 12px 0;
+  }
+  .year,
+  .entries {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 0;
   }
   .year h3 {
     position: static;
-    padding: 0;
-  }
-  .course,
-  .planned {
-    grid-template-columns: 60px minmax(0, 1fr);
-    gap: 4px 12px;
-    align-items: start;
-    padding: 16px;
-  }
-  .course-code,
-  .planned-go {
-    grid-column: 2;
-    justify-self: start;
-  }
-  .course-code {
-    margin-top: 8px;
+    padding: 0 0 12px;
   }
 }

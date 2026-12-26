@@ -134,7 +134,7 @@ export function citySvg() {
   const things = [...THINGS].sort((a, b) => depth(a.place) - depth(b.place));
   const roof = (i: number, z: number): Point3 => [...THINGS[i].place, z + GROUND];
   const star = (n: number) => `<circle cx="${(chance(n * 5 + 1) * 2 - 1) * 1500}" cy="${-chance(n * 11 + 3) * 2600}" r="${(0.8 + chance(n * 17) * 1.6).toFixed(1)}" style="--d:${(chance(n) * 3).toFixed(1)}s"/>`;
-  const cat = catSvg({ parts: [1, 1, 1, 1, 1], z: -TILE_TOP, sit: 0.6, eyes: 1, look: 0, wag: 0.5, screen: 0 });
+  const cat = catSvg({ parts: [0.5, 1, 1, 1, 1], z: -TILE_TOP, eyes: 1, look: 0, wag: 0.5 });
   return [
     `<g data-stars>${Array.from({ length: 150 }, (_, n) => star(n)).join('')}</g>`,
     '<g data-city>',
